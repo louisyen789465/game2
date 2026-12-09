@@ -2,12 +2,12 @@ name: Build Unsigned iOS IPA
 
 on:
   push:
-    branches: [ main, master ] # 每次推送程式碼到 main 或 master 時自動觸發
-  workflow_dispatch: # 允許在 GitHub 網頁手動點擊按鈕執行打包
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest # 使用 GitHub 免費提供的雲端 Mac 環境
+    runs-on: macos-latest
 
     steps:
       - name: 1. 下載儲存庫程式碼
@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 3. 準備網頁檔案 (自動將根目錄 HTML 整理進 www 資料夾)
+      - name: 3. 準備網頁檔案
         run: |
           mkdir -p www
           cp *.html www/ 2>/dev/null || true
@@ -26,17 +26,17 @@ jobs:
           cp *.js www/ 2>/dev/null || true
           cp -r assets images audio sounds www/ 2>/dev/null || true
 
-      - name: 4. 初始化 Capacitor 並建立 iOS 專案
+      - name: 4. 初始化 Capacitor (指定穩定版 v6) 並建立 iOS 專案
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/ios@^6.0.0
           npx cap init "CyberClash" "com.cyberclash.game" --web-dir="www"
           npx cap add ios
 
       - name: 5. 關閉簽名驗證並編譯 iOS App
         run: |
           cd ios/App
-          xcodebuild -project App.xcodeproj \
+          xcodebuild -workspace App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
@@ -57,3 +57,4 @@ jobs:
         with:
           name: CyberClash-IPA
           path: CyberClash-Unsigned.ipa
+
